@@ -85,8 +85,8 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
     employees = crud.get_employees(db)
     attendance_today = crud.get_attendance_by_date(db, today)
     
-    present_today = len([a for a in attendance_today if a.status == "Present"])
-    absent_today = len([a for a in attendance_today if a.status == "Absent"])
+    present_today = len({a.employee_id for a in attendance_today if a.status == "Present"})
+    absent_today = len({a.employee_id for a in attendance_today if a.status == "Absent"})
     
     return {
         "total_employees": len(employees),

@@ -10,6 +10,8 @@ const AttendanceManager: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [marking, setMarking] = useState(false);
 
+    const [filterDate, setFilterDate] = useState<string>('');
+
     useEffect(() => {
         employeeService.getAll()
             .then(res => {
@@ -51,6 +53,10 @@ const AttendanceManager: React.FC = () => {
         }
     };
 
+    const filteredRecords = filterDate
+        ? records.filter(r => r.date === filterDate)
+        : records;
+
     if (loading) return <div className="container">Loading employees...</div>;
 
     return (
@@ -91,7 +97,7 @@ const AttendanceManager: React.FC = () => {
                             onClick={() => handleMark('Present')}
                         >
                             <CheckCircle size={20} />
-                            Mark Present (Today)
+                            Mark Present
                         </button>
                         <button
                             className="btn btn-danger"
@@ -100,14 +106,33 @@ const AttendanceManager: React.FC = () => {
                             onClick={() => handleMark('Absent')}
                         >
                             <XCircle size={20} />
-                            Mark Absent (Today)
+                            Mark Absent
                         </button>
                     </div>
                 </div>
 
                 <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-                    <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)' }}>
+                    <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <h3>Recent Records</h3>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Filter:</span>
+                            <input
+                                type="date"
+                                className="input"
+                                style={{ width: 'auto', padding: '0.25rem 0.5rem' }}
+                                value={filterDate}
+                                onChange={e => setFilterDate(e.target.value)}
+                            />
+                            {filterDate && (
+                                <button
+                                    className="btn btn-outline"
+                                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }}
+                                    onClick={() => setFilterDate('')}
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
                     </div>
                     <table className="table">
                         <thead>
@@ -117,7 +142,7 @@ const AttendanceManager: React.FC = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {records.map(record => (
+                            {filteredRecords.map(record => (
                                 <tr key={record.id}>
                                     <td style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                         <Calendar size={16} color="var(--text-muted)" />

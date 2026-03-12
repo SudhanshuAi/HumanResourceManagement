@@ -33,6 +33,18 @@ def delete_employee(db: Session, employee_id: str):
 
 # Attendance CRUD
 def mark_attendance(db: Session, attendance: schemas.AttendanceCreate):
+    # Check for existing record
+    existing = db.query(models.Attendance).filter(
+        models.Attendance.employee_id == attendance.employee_id,
+        models.Attendance.date == attendance.date
+    ).first()
+    
+    if existing:
+        existing.status = attendance.status
+        db.commit()
+        db.refresh(existing)
+        return existing
+
     db_attendance = models.Attendance(
         date=attendance.date,
         status=attendance.status,
